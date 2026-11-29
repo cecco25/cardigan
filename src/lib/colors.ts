@@ -14,7 +14,6 @@ export const CARD_COLORS = [
 const WHITE = '#FFFFFF';
 const INK = '#1F1B16';
 
-/** White or ink, whichever has more contrast on the card color. */
 export function textColorOn(hex: string): string {
 	const background = luminance(hex);
 	const onWhite = (luminance(WHITE) + 0.05) / (background + 0.05);

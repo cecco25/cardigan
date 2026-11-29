@@ -24,7 +24,10 @@
 		async function start() {
 			stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
 			// The page may have been left while the permission prompt was open.
-			if (stopped) return stopCamera();
+			if (stopped) {
+				stopCamera();
+				return;
+			}
 			video.srcObject = stream;
 
 			const detector = await createDetector();

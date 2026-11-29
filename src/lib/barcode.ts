@@ -34,7 +34,7 @@ export function isBarcodeFormat(value: unknown): value is BarcodeFormat {
 	return typeof value === 'string' && Object.hasOwn(BARCODE_FORMATS, value);
 }
 
-/** Draws the code into `svg` and returns false if the code does not fit the format. */
+/** Returns false if the code does not fit the format. */
 export function drawBarcode(svg: SVGSVGElement, code: string, format: BarcodeFormat): boolean {
 	if (format === 'qr_code') return drawQRCode(svg, code);
 

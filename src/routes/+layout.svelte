@@ -8,7 +8,7 @@
 	let { children }: LayoutProps = $props();
 
 	if (!dev && 'serviceWorker' in navigator) {
-		// Without a service worker the app still works online, so a failure needs no handling.
+		// The app works online without it, so a failed registration is ignored.
 		void navigator.serviceWorker.register('/sw.js');
 	}
 

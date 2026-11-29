@@ -57,8 +57,7 @@ export function exportCards(): string {
 }
 
 /**
- * Merges a backup into the wallet. A card that exists on both sides keeps
- * whichever copy was edited last, so importing an old backup never undoes newer edits.
+ * A card on both sides keeps the newer copy, so an old backup never undoes newer edits.
  * Returns the number of cards added or changed, or `null` if the file is not a backup.
  */
 export function importCards(json: string): number | null {
