@@ -1,2 +1,114 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+	import { listCards } from '#lib/cards.svelte.js';
+	import { textColorOn } from '#lib/colors.js';
+	import Icon from '#lib/Icon.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import { resolve } from '$app/paths';
+
+	const SEARCH_THRESHOLD = 8;
+
+	let query = $state('');
+
+	let sortedCards = $derived(listCards().toSorted((a, b) => a.name.localeCompare(b.name)));
+	let visibleCards = $derived(
+		sortedCards.filter((card) => card.name.toLowerCase().includes(query.trim().toLowerCase()))
+	);
+</script>
+
+<div class="page">
+	<PageHeader title="Cards">
+		{#snippet actions()}
+			<a class="icon-button" href={resolve('/settings')} aria-label="Settings">
+				<Icon name="settings" />
+			</a>
+		{/snippet}
+	</PageHeader>
+
+	{#if sortedCards.length === 0}
+		<p class="empty">No cards yet. Scan the barcode on the back of a loyalty card to add it.</p>
+	{:else}
+		{#if sortedCards.length > SEARCH_THRESHOLD}
+			<label class="search">
+				<Icon name="search" />
+				<span class="visually-hidden">Search cards</span>
+				<input class="input" type="search" placeholder="Search" bind:value={query} />
+			</label>
+		{/if}
+
+		<ul class="wallet">
+			{#each visibleCards as card (card.id)}
+				<li>
+					<a
+						class="tile"
+						href={resolve('/cards/[id]', { id: card.id })}
+						style:background={card.color}
+						style:color={textColorOn(card.color)}
+						style:view-transition-name="card-{card.id}"
+					>
+						{card.name}
+					</a>
+				</li>
+			{:else}
+				<li class="muted">No card matches “{query}”.</li>
+			{/each}
+		</ul>
+	{/if}
+
+	<div class="bottom-bar">
+		<a class="button primary full" href={resolve('/add')}>Add card</a>
+	</div>
+</div>
+
+<style>
+	.empty {
+		color: var(--text-muted);
+		max-width: 32ch;
+	}
+
+	.search {
+		position: relative;
+		display: flex;
+		color: var(--text-muted);
+
+		:global(svg) {
+			position: absolute;
+			left: var(--space-3);
+			top: 50%;
+			translate: 0 -50%;
+		}
+
+		input {
+			flex: 1;
+			padding-left: var(--space-7);
+			color: var(--text);
+		}
+	}
+
+	.wallet {
+		display: grid;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 360px) {
+		.wallet {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	.tile {
+		display: flex;
+		align-items: flex-end;
+		aspect-ratio: 85.6 / 54;
+		padding: var(--space-3);
+		border-radius: var(--radius-card);
+		box-shadow: var(--card-shadow);
+		font-size: 1.0625rem;
+		font-weight: 600;
+		line-height: 1.2;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+</style>
