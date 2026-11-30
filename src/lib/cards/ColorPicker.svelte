@@ -158,7 +158,7 @@
 
 	.area {
 		position: relative;
-		height: 180px;
+		height: clamp(160px, 45vw, 240px);
 		border-radius: var(--radius);
 		background:
 			linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent),
@@ -183,6 +183,7 @@
 		display: flex;
 		align-items: flex-end;
 		gap: var(--space-3);
+		max-width: 360px;
 	}
 
 	.preview {

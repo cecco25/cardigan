@@ -288,7 +288,10 @@
 
 	.swatches {
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(
+			auto-fill,
+			minmax(min(58px, (100% - 4 * var(--space-3)) / 5 - 0.1px), 1fr)
+		);
 		gap: var(--space-3);
 	}
 
@@ -329,12 +332,22 @@
 	}
 
 	.swatch.custom {
-		display: grid;
-		place-items: center;
+		position: relative;
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
 		border-style: dashed;
 		border-color: var(--text-muted);
 		background: var(--surface);
 		color: var(--text-muted);
+
+		:global(svg) {
+			position: absolute;
+			inset: 0;
+			margin: auto;
+			width: 40%;
+			height: 40%;
+		}
 
 		&.selected {
 			border-style: solid;
