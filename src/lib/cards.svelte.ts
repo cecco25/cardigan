@@ -16,7 +16,16 @@ const CARDS_KEY = 'cardigan:cards';
 const BRIGHTNESS_HINT_KEY = 'cardigan:brightness-hint-seen';
 const BACKUP_APP = 'cardigan';
 
-let cards = $state.raw<Card[]>(JSON.parse(localStorage.getItem(CARDS_KEY) ?? '[]') as Card[]);
+let cards = $state.raw<Card[]>(loadCards());
+
+function loadCards(): Card[] {
+	try {
+		const stored: unknown = JSON.parse(localStorage.getItem(CARDS_KEY) ?? '[]');
+		return Array.isArray(stored) ? stored.filter(isCard) : [];
+	} catch {
+		return [];
+	}
+}
 
 function save(next: Card[]) {
 	cards = next;
