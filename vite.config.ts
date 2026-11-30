@@ -7,23 +7,19 @@ export default defineConfig({
 		withPwa(
 			{
 				compilerOptions: {
-					// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
 				adapter: adapter({ fallback: 'index.html' }),
-				// The fallback page is served for every URL, so its asset paths must not be relative.
 				paths: { relative: false }
 			},
 			{
-				registerType: 'autoUpdate',
-				// The service worker is registered by hand in the root layout.
+				registerType: 'prompt',
 				injectRegister: false,
 				kit: { spa: true, adapterFallback: 'index.html' },
 				generateSW: {
 					// The scanner's .wasm file must be precached or scanning fails offline.
 					globPatterns: ['client/**/*.{js,css,svg,png,wasm,webmanifest}'],
-					// The plugin always adds a glob for prerendered pages, and an SPA has none.
 					globStrict: false
 				},
 				manifest: {
