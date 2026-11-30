@@ -54,9 +54,6 @@ importers:
       globals:
         specifier: ^17.14.0
         version: 17.14.0
-      magicast:
-        specifier: ^0.5.5
-        version: 0.5.5
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
@@ -1284,18 +1281,22 @@ packages:
 
 snapshots:
 
-  '@babel/helper-string-parser@7.29.15': {}
+  '@babel/helper-string-parser@7.29.15':
+    optional: true
 
-  '@babel/helper-validator-identifier@7.29.7': {}
+  '@babel/helper-validator-identifier@7.29.7':
+    optional: true
 
   '@babel/parser@7.29.15':
     dependencies:
       '@babel/types': 7.29.15
+    optional: true
 
   '@babel/types@7.29.15':
     dependencies:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
+    optional: true
 
   '@cacheable/memory@2.2.0':
     dependencies:
@@ -2040,6 +2041,7 @@ snapshots:
       '@babel/parser': 7.29.15
       '@babel/types': 7.29.15
       source-map-js: 1.2.4
+    optional: true
 
   minimatch@11.0.9:
     dependencies:
