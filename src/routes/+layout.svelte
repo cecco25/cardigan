@@ -1,18 +1,16 @@
 <script lang="ts">
-	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { dev } from '$app/env';
 	import { onNavigate } from '$app/navigation';
+	import '../app.css';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	if (!dev && 'serviceWorker' in navigator) {
-		// The app works online without it, so a failed registration is ignored.
 		void navigator.serviceWorker.register('/sw.js');
 	}
 
-	// Lets a card tile grow into the checkout screen.
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
 		return new Promise((resolve) => {

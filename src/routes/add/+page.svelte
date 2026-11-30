@@ -12,7 +12,6 @@
 	let typing = $state(false);
 	let cameraError = $state('');
 
-	// Cycling through the colors keeps a new wallet from being all one color.
 	const defaultColor = CARD_COLORS[listCards().length % CARD_COLORS.length].hex;
 
 	async function save(fields: CardFields) {

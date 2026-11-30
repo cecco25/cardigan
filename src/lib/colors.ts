@@ -21,7 +21,6 @@ export function textColorOn(hex: string): string {
 	return onWhite >= onInk ? WHITE : INK;
 }
 
-// Relative luminance as defined by WCAG 2.
 function luminance(hex: string): number {
 	const [red, green, blue] = [1, 3, 5].map((start) => {
 		const channel = parseInt(hex.slice(start, start + 2), 16) / 255;

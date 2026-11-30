@@ -16,7 +16,6 @@ const CARDS_KEY = 'cardigan:cards';
 const BRIGHTNESS_HINT_KEY = 'cardigan:brightness-hint-seen';
 const BACKUP_APP = 'cardigan';
 
-// Raw because cards are replaced on every change, never mutated in place.
 let cards = $state.raw<Card[]>(JSON.parse(localStorage.getItem(CARDS_KEY) ?? '[]') as Card[]);
 
 function save(next: Card[]) {

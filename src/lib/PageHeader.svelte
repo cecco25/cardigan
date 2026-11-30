@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import type { ResolvedPathname } from '$app/types';
+	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -12,7 +12,6 @@
 
 <header>
 	{#if backHref}
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the type already requires a resolved path -->
 		<a class="icon-button back" href={backHref} aria-label="Back"><Icon name="back" /></a>
 	{/if}
 	<h1>{title}</h1>

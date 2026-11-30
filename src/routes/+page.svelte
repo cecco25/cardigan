@@ -5,7 +5,7 @@
 	import PageHeader from '#lib/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
-	const SEARCH_THRESHOLD = 8;
+	const SEARCH_THRESHOLD = 1;
 
 	let query = $state('');
 

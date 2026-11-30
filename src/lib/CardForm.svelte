@@ -16,12 +16,10 @@
 		children?: Snippet;
 	} = $props();
 
-	// The form edits a copy of the card, so it reads `initial` only once.
 	// svelte-ignore state_referenced_locally
 	let fields = $state({
 		name: initial.name ?? '',
 		code: initial.code ?? '',
-		// `null` means "work it out from the number", for numbers typed by hand.
 		chosenFormat: initial.format ?? (null as BarcodeFormat | null),
 		color: initial.color
 	});

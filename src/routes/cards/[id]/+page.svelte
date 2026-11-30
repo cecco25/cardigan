@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Barcode from '#lib/Barcode.svelte';
 	import { canDrawBarcode, groupDigits } from '#lib/barcode.js';
+	import Barcode from '#lib/Barcode.svelte';
 	import { getCard, takeBrightnessHint } from '#lib/cards.svelte.js';
 	import { textColorOn } from '#lib/colors.js';
 	import Icon from '#lib/Icon.svelte';
@@ -17,10 +17,10 @@
 	let wakeLock: WakeLockSentinel | undefined;
 	let leaving = false;
 
-	// The browser drops the wake lock whenever the page is hidden, so it is asked for again on return.
+	// Stops the phone screen from dimming or locking while the barcode is shown
 	async function keepScreenAwake() {
 		if (leaving || document.visibilityState !== 'visible') return;
-		// Not every browser has a wake lock, and it can be refused, for example on low battery.
+
 		const lock = await navigator.wakeLock?.request('screen').catch(() => undefined);
 		if (leaving) void lock?.release();
 		else wakeLock = lock;
@@ -95,7 +95,6 @@
 		}
 	}
 
-	/* White with black bars in both themes: scanners at real tills fail on dark barcodes. */
 	.panel {
 		padding: var(--space-4);
 		border-radius: var(--radius);
