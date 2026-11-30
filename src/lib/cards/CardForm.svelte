@@ -7,7 +7,11 @@
 		type BarcodeFormat
 	} from '../barcode/formats';
 	import type { CardFields } from './cards.svelte';
+	import ColorPicker from './ColorPicker.svelte';
 	import { CARD_COLORS } from './colors';
+	import Icon from '../ui/Icon.svelte';
+
+	const MAX_IMAGE_SIDE = 800;
 
 	let {
 		initial,
@@ -26,10 +30,47 @@
 		name: initial.name ?? '',
 		code: initial.code ?? '',
 		chosenFormat: initial.format ?? (null as BarcodeFormat | null),
-		color: initial.color
+		color: initial.color,
+		image: initial.image
 	});
+	let customOpen = $state(false);
+	let picker: HTMLDialogElement;
+
+	let dragging = $state(false);
+	let dragFrom = 0;
+	let dragOffset = $state(0);
+
+	function dragStart(event: PointerEvent) {
+		dragging = true;
+		dragFrom = event.clientY;
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	}
+
+	function dragMove(event: PointerEvent) {
+		if (dragging) dragOffset = Math.max(0, event.clientY - dragFrom);
+	}
+
+	function dragEnd() {
+		if (!dragging) return;
+		dragging = false;
+		if (dragOffset > 120) picker.close();
+		else dragOffset = 0;
+	}
+
+	function openPicker() {
+		customOpen = true;
+		picker.showModal();
+	}
+
+	function closeOnBackdrop(event: MouseEvent) {
+		const box = picker.getBoundingClientRect();
+		const { clientX: x, clientY: y } = event;
+		if (x < box.left || x > box.right || y < box.top || y > box.bottom) picker.close();
+	}
+	let isCustom = $derived(!CARD_COLORS.some((color) => color.hex === fields.color));
 	let advancedOpen = $state(false);
 	let formatError = $state('');
+	let imageError = $state('');
 
 	let code = $derived(fields.code.trim());
 	let format = $derived(fields.chosenFormat ?? guessFormat(code));
@@ -41,7 +82,35 @@
 			advancedOpen = true;
 			return;
 		}
-		onsave({ name: fields.name.trim(), code, format, color: fields.color });
+		onsave({ name: fields.name.trim(), code, format, color: fields.color, image: fields.image });
+	}
+
+	let photoInput: HTMLInputElement;
+
+	async function pickImage(event: Event & { currentTarget: HTMLInputElement }) {
+		const input = event.currentTarget;
+		const file = input.files?.[0];
+		if (!file) return;
+		try {
+			const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+			const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+			const canvas = document.createElement('canvas');
+			canvas.width = Math.round(bitmap.width * scale);
+			canvas.height = Math.round(bitmap.height * scale);
+			const context = canvas.getContext('2d');
+			if (context) {
+				context.fillStyle = '#FFFFFF';
+				context.fillRect(0, 0, canvas.width, canvas.height);
+				context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+			}
+			bitmap.close();
+			fields.image = canvas.toDataURL('image/jpeg', 0.8);
+			imageError = '';
+		} catch {
+			imageError = 'This photo could not be read. Try a JPEG or PNG.';
+		} finally {
+			input.value = '';
+		}
 	}
 </script>
 
@@ -79,7 +148,11 @@
 		<legend>Color</legend>
 		<div class="swatches">
 			{#each CARD_COLORS as color (color.hex)}
-				<label class="swatch" style:background={color.hex}>
+				<label
+					class="swatch"
+					class:picked={fields.color === color.hex && !customOpen}
+					style:background={color.hex}
+				>
 					<input
 						class="visually-hidden"
 						type="radio"
@@ -90,7 +163,78 @@
 					<span class="visually-hidden">{color.name}</span>
 				</label>
 			{/each}
+			<button
+				class="swatch custom"
+				class:selected={isCustom || customOpen}
+				style:background={isCustom ? fields.color : undefined}
+				type="button"
+				aria-label="Custom color"
+				aria-haspopup="dialog"
+				onclick={openPicker}
+			>
+				{#if !isCustom}
+					<Icon name="plus" />
+				{/if}
+			</button>
 		</div>
+	</fieldset>
+
+	<dialog
+		bind:this={picker}
+		class="sheet"
+		aria-labelledby="picker-title"
+		onclick={closeOnBackdrop}
+		onclose={() => {
+			customOpen = false;
+			dragOffset = 0;
+		}}
+		style:transform={dragOffset ? `translateY(${dragOffset}px)` : undefined}
+		style:transition={dragging ? 'none' : undefined}
+	>
+		<div
+			class="grabber"
+			aria-hidden="true"
+			onpointerdown={dragStart}
+			onpointermove={dragMove}
+			onpointerup={dragEnd}
+			onpointercancel={dragEnd}
+		>
+			<span></span>
+		</div>
+		<div class="sheet-header">
+			<h2 id="picker-title">Color</h2>
+			<button class="button primary" type="button" onclick={() => picker.close()}>Done</button>
+		</div>
+		<ColorPicker bind:value={fields.color} />
+	</dialog>
+
+	<fieldset class="field">
+		<legend>Photo</legend>
+		{#if fields.image}
+			<img class="photo" src={fields.image} alt="" />
+		{/if}
+		<div class="photo-actions">
+			<button class="button" type="button" onclick={() => photoInput.click()}>
+				{fields.image ? 'Replace photo' : 'Choose photo'}
+			</button>
+			{#if fields.image}
+				<button class="text-button" type="button" onclick={() => (fields.image = undefined)}>
+					Remove photo
+				</button>
+			{/if}
+		</div>
+		<input
+			bind:this={photoInput}
+			class="visually-hidden"
+			type="file"
+			accept="image/*"
+			tabindex="-1"
+			aria-hidden="true"
+			onchange={pickImage}
+		/>
+		{#if imageError}
+			<p class="error" role="alert">{imageError}</p>
+		{/if}
 	</fieldset>
 
 	<details bind:open={advancedOpen}>
@@ -130,6 +274,7 @@
 		margin: 0;
 		padding: 0;
 		border: none;
+		min-width: 0;
 	}
 
 	legend {
@@ -143,18 +288,20 @@
 
 	.swatches {
 		display: grid;
-		grid-template-columns: repeat(5, 44px);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--space-3);
 	}
 
 	.swatch {
-		width: 44px;
-		height: 44px;
+		justify-self: center;
+		width: 100%;
+		max-width: 64px;
+		aspect-ratio: 1;
 		border: 1px solid rgb(0 0 0 / 0.1);
 		border-radius: 50%;
 		cursor: pointer;
 
-		&:has(:checked) {
+		&.picked {
 			outline: 2px solid var(--text);
 			outline-offset: 2px;
 		}
@@ -163,6 +310,98 @@
 			outline: 2px solid var(--accent);
 			outline-offset: 2px;
 		}
+	}
+
+	.photo {
+		display: block;
+		width: 100%;
+		height: 160px;
+		object-fit: cover;
+		border-radius: var(--radius);
+		margin-bottom: var(--space-2);
+	}
+
+	.photo-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.swatch.custom {
+		display: grid;
+		place-items: center;
+		border-style: dashed;
+		border-color: var(--text-muted);
+		background: var(--surface);
+		color: var(--text-muted);
+
+		&.selected {
+			border-style: solid;
+			border-color: rgb(0 0 0 / 0.1);
+		}
+	}
+
+	.sheet {
+		margin: auto auto 0;
+		width: 100%;
+		max-width: var(--content-width);
+		max-height: 85dvh;
+		overflow-y: auto;
+		padding: var(--space-4);
+		padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+		border: 1px solid var(--border);
+		border-radius: 20px 20px 0 0;
+		background: var(--surface);
+		color: var(--text);
+		transform: translateY(100%);
+		transition:
+			transform 250ms cubic-bezier(0.05, 0.7, 0.1, 1),
+			overlay 250ms allow-discrete,
+			display 250ms allow-discrete;
+
+		&[open] {
+			transform: none;
+		}
+
+		@starting-style {
+			&[open] {
+				transform: translateY(100%);
+			}
+		}
+
+		.grabber {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 32px;
+			margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) var(--space-2);
+			cursor: grab;
+			touch-action: none;
+		}
+
+		.grabber span {
+			width: 36px;
+			height: 4px;
+			border-radius: 2px;
+			background: var(--text-muted);
+			opacity: 0.5;
+		}
+
+		&::backdrop {
+			background: rgb(31 27 22 / 0.4);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	.sheet-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: var(--space-4);
 	}
 
 	summary {

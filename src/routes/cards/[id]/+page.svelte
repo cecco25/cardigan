@@ -2,7 +2,7 @@
 	import { canDrawBarcode, groupDigits } from '#lib/barcode/formats.js';
 	import Barcode from '#lib/barcode/Barcode.svelte';
 	import { getCard, takeBrightnessHint } from '#lib/cards/cards.svelte.js';
-	import { textColorOn } from '#lib/cards/colors.js';
+	import { cardStyle } from '#lib/cards/colors.js';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
@@ -39,11 +39,7 @@
 
 {#if card}
 	<div class="page">
-		<header
-			style:background={card.color}
-			style:color={textColorOn(card.color)}
-			style:view-transition-name="card-{card.id}"
-		>
+		<header style="{cardStyle(card)} view-transition-name: card-{card.id}">
 			<h1>{card.name}</h1>
 			<a
 				class="icon-button"

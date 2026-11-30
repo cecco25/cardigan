@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { listCards } from '#lib/cards/cards.svelte.js';
-	import { textColorOn } from '#lib/cards/colors.js';
+	import { cardStyle } from '#lib/cards/colors.js';
 	import Icon from '#lib/ui/Icon.svelte';
 	import InstallPrompt from '#lib/install/InstallPrompt.svelte';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
@@ -42,9 +42,7 @@
 					<a
 						class="tile"
 						href={resolve('/cards/[id]', { id: card.id })}
-						style:background={card.color}
-						style:color={textColorOn(card.color)}
-						style:view-transition-name="card-{card.id}"
+						style="{cardStyle(card)} view-transition-name: card-{card.id}"
 					>
 						{card.name}
 					</a>

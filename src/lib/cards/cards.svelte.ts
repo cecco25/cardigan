@@ -6,11 +6,12 @@ export type Card = {
 	code: string;
 	format: BarcodeFormat;
 	color: string;
+	image?: string;
 	createdAt: string;
 	updatedAt: string;
 };
 
-export type CardFields = Pick<Card, 'name' | 'code' | 'format' | 'color'>;
+export type CardFields = Pick<Card, 'name' | 'code' | 'format' | 'color' | 'image'>;
 
 const CARDS_KEY = 'cardigan:cards';
 const BRIGHTNESS_HINT_KEY = 'cardigan:brightness-hint-seen';
@@ -101,7 +102,9 @@ function isCard(value: unknown): value is Card {
 	const card = value as Record<string, unknown>;
 	const textFields = ['id', 'name', 'code', 'color', 'createdAt', 'updatedAt'];
 	return (
-		textFields.every((field) => typeof card[field] === 'string') && isBarcodeFormat(card.format)
+		textFields.every((field) => typeof card[field] === 'string') &&
+		isBarcodeFormat(card.format) &&
+		(card.image === undefined || typeof card.image === 'string')
 	);
 }
 

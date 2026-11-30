@@ -12,13 +12,13 @@
 
 	async function save(fields: CardFields) {
 		updateCard(params.id, fields);
-		await goto(resolve('/cards/[id]', { id: params.id }), { replaceState: true });
+		await goto(resolve('/cards/[id]', { id: params.id }), { replace: true });
 	}
 
 	async function remove(name: string) {
 		if (!confirm(`Delete ${name}? This cannot be undone.`)) return;
 		deleteCard(params.id);
-		await goto(resolve('/'), { replaceState: true });
+		await goto(resolve('/'), { replace: true });
 	}
 </script>
 
