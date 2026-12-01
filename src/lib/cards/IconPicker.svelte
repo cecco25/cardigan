@@ -1,35 +1,101 @@
 <script lang="ts">
+	import Icon from '../ui/Icon.svelte';
 	import { CARD_ICONS, type CardIcon } from './icons';
 
 	let { value = $bindable() }: { value?: CardIcon } = $props();
 
-	const choices = [
-		{ key: undefined, label: 'No icon', component: undefined },
-		...Object.entries(CARD_ICONS).map(([key, icon]) => ({ key: key as CardIcon, ...icon }))
-	];
+	const icons = Object.entries(CARD_ICONS).map(([key, icon]) => ({
+		key: key as CardIcon,
+		label: icon.label,
+		component: icon.component,
+		terms: `${key} ${icon.label} ${icon.keywords}`.toLowerCase()
+	}));
+
+	let query = $state('');
+	let words = $derived(query.trim().toLowerCase().split(/\s+/).filter(Boolean));
+	let matches = $derived(
+		words.length ? icons.filter((icon) => words.every((word) => icon.terms.includes(word))) : icons
+	);
 </script>
 
-<div class="icons" role="radiogroup" aria-label="Icon">
-	{#each choices as choice (choice.key ?? '')}
-		<label class="choice" class:picked={value === choice.key}>
-			<input
-				class="visually-hidden"
-				type="radio"
-				name="icon"
-				checked={value === choice.key}
-				onchange={() => (value = choice.key)}
-			/>
-			{#if choice.component}
-				<choice.component width="28" height="28" aria-hidden="true" />
-			{:else}
+<div class="picker">
+	<label class="search">
+		<Icon name="search" />
+		<span class="visually-hidden">Search icons</span>
+		<input
+			class="input"
+			type="search"
+			placeholder="Search icons"
+			autocomplete="off"
+			bind:value={query}
+		/>
+	</label>
+
+	<div class="icons" role="radiogroup" aria-label="Icon">
+		{#if !words.length}
+			<label class="choice" class:picked={value === undefined}>
+				<input
+					class="visually-hidden"
+					type="radio"
+					name="icon"
+					checked={value === undefined}
+					onchange={() => (value = undefined)}
+				/>
 				<span class="none" aria-hidden="true">None</span>
-			{/if}
-			<span class="visually-hidden">{choice.label}</span>
-		</label>
-	{/each}
+				<span class="visually-hidden">No icon</span>
+			</label>
+		{/if}
+		{#each matches as icon (icon.key)}
+			<label class="choice" class:picked={value === icon.key}>
+				<input
+					class="visually-hidden"
+					type="radio"
+					name="icon"
+					checked={value === icon.key}
+					onchange={() => (value = icon.key)}
+				/>
+				<icon.component width="28" height="28" aria-hidden="true" />
+				<span class="visually-hidden">{icon.label}</span>
+			</label>
+		{/each}
+	</div>
+
+	{#if !matches.length}
+		<p class="muted">No icon matches “{query.trim()}”.</p>
+	{/if}
 </div>
 
 <style>
+	.picker {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	.search {
+		position: sticky;
+		top: calc(-1 * var(--space-4));
+		z-index: 1;
+		display: flex;
+		margin-top: calc(-1 * var(--space-2));
+		padding-block: var(--space-2);
+		background: var(--surface);
+		color: var(--text-muted);
+
+		:global(svg) {
+			position: absolute;
+			left: var(--space-3);
+			top: 50%;
+			translate: 0 -50%;
+		}
+
+		input {
+			flex: 1;
+			padding-left: var(--space-7);
+			color: var(--text);
+		}
+	}
+
 	.icons {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));

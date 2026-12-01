@@ -101,8 +101,8 @@
 
 		:global(.card-glyph) {
 			flex-shrink: 0;
-			width: 32px;
-			height: 32px;
+			width: 44px;
+			height: 44px;
 		}
 	}
 

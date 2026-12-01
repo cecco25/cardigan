@@ -37,6 +37,7 @@
 	});
 	let colorOpen = $state(false);
 	let iconOpen = $state(false);
+	let iconSession = $state(0);
 	let pickerSession = $state(0);
 
 	function openPicker() {
@@ -141,7 +142,10 @@
 			type="button"
 			aria-labelledby="icon-label icon-value"
 			aria-haspopup="dialog"
-			onclick={() => (iconOpen = true)}
+			onclick={() => {
+				iconSession++;
+				iconOpen = true;
+			}}
 		>
 			<CardGlyph icon={fields.icon} />
 			<span id="icon-value">{fields.icon ? CARD_ICONS[fields.icon].label : 'None'}</span>
@@ -149,7 +153,9 @@
 	</div>
 
 	<Sheet bind:open={iconOpen} title="Icon">
-		<IconPicker bind:value={fields.icon} />
+		{#key iconSession}
+			<IconPicker bind:value={fields.icon} />
+		{/key}
 	</Sheet>
 
 	<details bind:open={advancedOpen}>
