@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { listCards } from '#lib/cards.svelte.js';
-	import { textColorOn } from '#lib/colors.js';
-	import Icon from '#lib/Icon.svelte';
-	import InstallPrompt from '#lib/InstallPrompt.svelte';
-	import PageHeader from '#lib/PageHeader.svelte';
+	import { listCards } from '#lib/cards/cards.svelte.js';
+	import { textColorOn } from '#lib/cards/colors.js';
+	import Icon from '#lib/ui/Icon.svelte';
+	import InstallPrompt from '#lib/install/InstallPrompt.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
 	const SEARCH_THRESHOLD = 8;

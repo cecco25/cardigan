@@ -1,6 +1,6 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
-	import '#lib/install.svelte.js';
+	import '#lib/install/install.svelte.js';
 	import { dev } from '$app/env';
 	import { onNavigate } from '$app/navigation';
 	import '../app.css';

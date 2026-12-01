@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { isBarcodeFormat, type BarcodeFormat } from './barcode';
-	import { createDetector } from './scanner';
+	import { isBarcodeFormat, type BarcodeFormat } from './formats';
+	import { createDetector } from './detector';
 
 	const SCAN_INTERVAL_MS = 200;
 
