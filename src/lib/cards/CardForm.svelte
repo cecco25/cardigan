@@ -11,8 +11,6 @@
 	import { CARD_COLORS } from './colors';
 	import Icon from '../ui/Icon.svelte';
 
-	const MAX_IMAGE_SIDE = 800;
-
 	let {
 		initial,
 		submitLabel,
@@ -30,10 +28,10 @@
 		name: initial.name ?? '',
 		code: initial.code ?? '',
 		chosenFormat: initial.format ?? (null as BarcodeFormat | null),
-		color: initial.color,
-		image: initial.image
+		color: initial.color
 	});
 	let customOpen = $state(false);
+	let pickerSession = $state(0);
 	let picker: HTMLDialogElement;
 
 	let dragging = $state(false);
@@ -59,6 +57,7 @@
 
 	function openPicker() {
 		customOpen = true;
+		pickerSession++;
 		picker.showModal();
 	}
 
@@ -70,7 +69,6 @@
 	let isCustom = $derived(!CARD_COLORS.some((color) => color.hex === fields.color));
 	let advancedOpen = $state(false);
 	let formatError = $state('');
-	let imageError = $state('');
 
 	let code = $derived(fields.code.trim());
 	let format = $derived(fields.chosenFormat ?? guessFormat(code));
@@ -82,35 +80,7 @@
 			advancedOpen = true;
 			return;
 		}
-		onsave({ name: fields.name.trim(), code, format, color: fields.color, image: fields.image });
-	}
-
-	let photoInput: HTMLInputElement;
-
-	async function pickImage(event: Event & { currentTarget: HTMLInputElement }) {
-		const input = event.currentTarget;
-		const file = input.files?.[0];
-		if (!file) return;
-		try {
-			const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-			const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
-			const canvas = document.createElement('canvas');
-			canvas.width = Math.round(bitmap.width * scale);
-			canvas.height = Math.round(bitmap.height * scale);
-			const context = canvas.getContext('2d');
-			if (context) {
-				context.fillStyle = '#FFFFFF';
-				context.fillRect(0, 0, canvas.width, canvas.height);
-				context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-			}
-			bitmap.close();
-			fields.image = canvas.toDataURL('image/jpeg', 0.8);
-			imageError = '';
-		} catch {
-			imageError = 'This photo could not be read. Try a JPEG or PNG.';
-		} finally {
-			input.value = '';
-		}
+		onsave({ name: fields.name.trim(), code, format, color: fields.color });
 	}
 </script>
 
@@ -205,37 +175,10 @@
 			<h2 id="picker-title">Color</h2>
 			<button class="button primary" type="button" onclick={() => picker.close()}>Done</button>
 		</div>
-		<ColorPicker bind:value={fields.color} />
+		{#key pickerSession}
+			<ColorPicker bind:value={fields.color} />
+		{/key}
 	</dialog>
-
-	<fieldset class="field">
-		<legend>Photo</legend>
-		{#if fields.image}
-			<img class="photo" src={fields.image} alt="" />
-		{/if}
-		<div class="photo-actions">
-			<button class="button" type="button" onclick={() => photoInput.click()}>
-				{fields.image ? 'Replace photo' : 'Choose photo'}
-			</button>
-			{#if fields.image}
-				<button class="text-button" type="button" onclick={() => (fields.image = undefined)}>
-					Remove photo
-				</button>
-			{/if}
-		</div>
-		<input
-			bind:this={photoInput}
-			class="visually-hidden"
-			type="file"
-			accept="image/*"
-			tabindex="-1"
-			aria-hidden="true"
-			onchange={pickImage}
-		/>
-		{#if imageError}
-			<p class="error" role="alert">{imageError}</p>
-		{/if}
-	</fieldset>
 
 	<details bind:open={advancedOpen}>
 		<summary>Advanced</summary>
@@ -313,22 +256,6 @@
 			outline: 2px solid var(--accent);
 			outline-offset: 2px;
 		}
-	}
-
-	.photo {
-		display: block;
-		width: 100%;
-		height: 160px;
-		object-fit: cover;
-		border-radius: var(--radius);
-		margin-bottom: var(--space-2);
-	}
-
-	.photo-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2);
 	}
 
 	.swatch.custom {

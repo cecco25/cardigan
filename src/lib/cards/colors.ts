@@ -18,13 +18,6 @@ export const CARD_COLORS = [
 const WHITE = '#FFFFFF';
 const INK = '#1F1B16';
 
-export function cardStyle(card: { color: string; image?: string }): string {
-	if (card.image) {
-		return `background-image: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.35)), url(${card.image}); background-size: cover; background-position: center; color: #fff;`;
-	}
-	return `background: ${card.color}; color: ${textColorOn(card.color)};`;
-}
-
 export function textColorOn(hex: string): string {
 	const background = luminance(hex);
 	const onWhite = (luminance(WHITE) + 0.05) / (background + 0.05);

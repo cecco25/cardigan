@@ -122,6 +122,11 @@
 				class="input"
 				value={hexText}
 				oninput={(e) => typeHex(e.currentTarget.value)}
+				onkeydown={(e) => {
+					if (e.key !== 'Enter') return;
+					e.preventDefault();
+					e.currentTarget.closest('dialog')?.close();
+				}}
 				autocapitalize="characters"
 				autocomplete="off"
 				spellcheck="false"
