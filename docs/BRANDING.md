@@ -102,7 +102,7 @@ The mark is a card shape, a rounded rectangle at the 1.586 ratio, with a small V
 
 ## Icons
 
-The app needs only a handful of icons: add, settings, back, edit, delete, search, camera. They are inline SVG on a 24px grid with a 1.5px stroke and round joins, drawn in `currentColor`. We do not add an icon library for seven icons.
+Icons come from Phosphor in its light weight, compiled into inline SVG at build time by unplugin-icons, so only the icons we import ship and they work offline. They are drawn in `currentColor` at 24px in the interface. Each card can carry one icon from a curated set of categories (groceries, coffee, fuel, pharmacy and so on), shown on its tile and at the top of the card screen. The set holds generic objects only, never store logos.
 
 ## Accessibility
 
@@ -110,4 +110,4 @@ Every tap target is at least 44 by 44px. Focus is shown with a 2px `--accent` ou
 
 ## What we avoid
 
-No gradients, glassmorphism or purple. No hero sections, onboarding carousels or marketing copy inside the app. No store logos in v1, which also keeps us clear of other companies' trademarks. No custom fonts, no icon or component libraries, and no shadows beyond the one on card tiles.
+No gradients, glassmorphism or purple. No hero sections, onboarding carousels or marketing copy inside the app. No store logos in v1, which also keeps us clear of other companies' trademarks. No custom fonts, no component libraries, no icons outside Phosphor light, and no shadows beyond the one on card tiles.

@@ -1,5 +1,6 @@
 import adapter from '@sveltejs/adapter-static';
 import { withPwa } from '@vite-pwa/sveltekit';
+import Icons from 'unplugin-icons/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -36,6 +37,7 @@ export default defineConfig({
 					]
 				}
 			}
-		)
+		),
+		Icons({ compiler: 'svelte' })
 	]
 });

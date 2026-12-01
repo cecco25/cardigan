@@ -7,9 +7,13 @@
 		type BarcodeFormat
 	} from '../barcode/formats';
 	import type { CardFields } from './cards.svelte';
+	import CardGlyph from './CardGlyph.svelte';
 	import ColorPicker from './ColorPicker.svelte';
 	import { CARD_COLORS, textColorOn } from './colors';
+	import { CARD_ICONS } from './icons';
+	import IconPicker from './IconPicker.svelte';
 	import Icon from '../ui/Icon.svelte';
+	import Sheet from '../ui/Sheet.svelte';
 
 	let {
 		initial,
@@ -28,44 +32,18 @@
 		name: initial.name ?? '',
 		code: initial.code ?? '',
 		chosenFormat: initial.format ?? (null as BarcodeFormat | null),
-		color: initial.color
+		color: initial.color,
+		icon: initial.icon
 	});
-	let customOpen = $state(false);
+	let colorOpen = $state(false);
+	let iconOpen = $state(false);
 	let pickerSession = $state(0);
-	let picker: HTMLDialogElement;
-
-	let dragging = $state(false);
-	let dragFrom = 0;
-	let dragOffset = $state(0);
-
-	function dragStart(event: PointerEvent) {
-		dragging = true;
-		dragFrom = event.clientY;
-		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-	}
-
-	function dragMove(event: PointerEvent) {
-		if (dragging) dragOffset = Math.max(0, event.clientY - dragFrom);
-	}
-
-	function dragEnd() {
-		if (!dragging) return;
-		dragging = false;
-		if (dragOffset > 120) picker.close();
-		else dragOffset = 0;
-	}
 
 	function openPicker() {
-		customOpen = true;
 		pickerSession++;
-		picker.showModal();
+		colorOpen = true;
 	}
 
-	function closeOnBackdrop(event: MouseEvent) {
-		const box = picker.getBoundingClientRect();
-		const { clientX: x, clientY: y } = event;
-		if (x < box.left || x > box.right || y < box.top || y > box.bottom) picker.close();
-	}
 	let isCustom = $derived(!CARD_COLORS.some((color) => color.hex === fields.color));
 	let advancedOpen = $state(false);
 	let formatError = $state('');
@@ -80,7 +58,7 @@
 			advancedOpen = true;
 			return;
 		}
-		onsave({ name: fields.name.trim(), code, format, color: fields.color });
+		onsave({ name: fields.name.trim(), code, format, color: fields.color, icon: fields.icon });
 	}
 </script>
 
@@ -120,7 +98,7 @@
 			{#each CARD_COLORS as color (color.hex)}
 				<label
 					class="swatch"
-					class:picked={fields.color === color.hex && !customOpen}
+					class:picked={fields.color === color.hex && !colorOpen}
 					style:background={color.hex}
 				>
 					<input
@@ -135,7 +113,7 @@
 			{/each}
 			<button
 				class="swatch custom"
-				class:selected={isCustom || customOpen}
+				class:selected={isCustom || colorOpen}
 				style:background={isCustom ? fields.color : undefined}
 				style:color={isCustom
 					? `color-mix(in srgb, ${textColorOn(fields.color)} 60%, ${fields.color})`
@@ -150,36 +128,29 @@
 		</div>
 	</fieldset>
 
-	<dialog
-		bind:this={picker}
-		class="sheet"
-		aria-labelledby="picker-title"
-		onclick={closeOnBackdrop}
-		onclose={() => {
-			customOpen = false;
-			dragOffset = 0;
-		}}
-		style:transform={dragOffset ? `translateY(${dragOffset}px)` : undefined}
-		style:transition={dragging ? 'none' : undefined}
-	>
-		<div
-			class="grabber"
-			aria-hidden="true"
-			onpointerdown={dragStart}
-			onpointermove={dragMove}
-			onpointerup={dragEnd}
-			onpointercancel={dragEnd}
-		>
-			<span></span>
-		</div>
-		<div class="sheet-header">
-			<h2 id="picker-title">Color</h2>
-			<button class="button primary" type="button" onclick={() => picker.close()}>Done</button>
-		</div>
+	<Sheet bind:open={colorOpen} title="Color">
 		{#key pickerSession}
 			<ColorPicker bind:value={fields.color} />
 		{/key}
-	</dialog>
+	</Sheet>
+
+	<div class="field">
+		<span class="label" id="icon-label">Icon</span>
+		<button
+			class="input icon-choice"
+			type="button"
+			aria-labelledby="icon-label icon-value"
+			aria-haspopup="dialog"
+			onclick={() => (iconOpen = true)}
+		>
+			<CardGlyph icon={fields.icon} />
+			<span id="icon-value">{fields.icon ? CARD_ICONS[fields.icon].label : 'None'}</span>
+		</button>
+	</div>
+
+	<Sheet bind:open={iconOpen} title="Icon">
+		<IconPicker bind:value={fields.icon} />
+	</Sheet>
 
 	<details bind:open={advancedOpen}>
 		<summary>Advanced</summary>
@@ -288,66 +259,21 @@
 		}
 	}
 
-	.sheet {
-		margin: auto auto 0;
-		width: 100%;
-		max-width: var(--content-width);
-		max-height: 85dvh;
-		overflow-y: auto;
-		padding: var(--space-4);
-		padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-		border: 1px solid var(--border);
-		border-radius: 20px 20px 0 0;
-		background: var(--surface);
-		color: var(--text);
-		transform: translateY(100%);
-		transition:
-			transform 250ms cubic-bezier(0.05, 0.7, 0.1, 1),
-			overlay 250ms allow-discrete,
-			display 250ms allow-discrete;
-
-		&[open] {
-			transform: none;
-		}
-
-		@starting-style {
-			&[open] {
-				transform: translateY(100%);
-			}
-		}
-
-		.grabber {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			height: 32px;
-			margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) var(--space-2);
-			cursor: grab;
-			touch-action: none;
-		}
-
-		.grabber span {
-			width: 36px;
-			height: 4px;
-			border-radius: 2px;
-			background: var(--text-muted);
-			opacity: 0.5;
-		}
-
-		&::backdrop {
-			background: rgb(31 27 22 / 0.4);
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			transition: none;
-		}
+	.label {
+		font-weight: 600;
 	}
 
-	.sheet-header {
+	.icon-choice {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		margin-bottom: var(--space-4);
+		gap: var(--space-3);
+		text-align: start;
+		cursor: pointer;
+
+		:global(.card-glyph) {
+			width: 24px;
+			height: 24px;
+		}
 	}
 
 	summary {

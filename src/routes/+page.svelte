@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CardGlyph from '#lib/cards/CardGlyph.svelte';
 	import { listCards } from '#lib/cards/cards.svelte.js';
 	import { textColorOn } from '#lib/cards/colors.js';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -46,7 +47,8 @@
 						style:color={textColorOn(card.color)}
 						style:view-transition-name="card-{card.id}"
 					>
-						{card.name}
+						<CardGlyph icon={card.icon} />
+						<span class="name">{card.name}</span>
 					</a>
 				</li>
 			{:else}
@@ -103,7 +105,8 @@
 
 	.tile {
 		display: flex;
-		align-items: flex-end;
+		flex-direction: column;
+		justify-content: space-between;
 		aspect-ratio: 85.6 / 54;
 		padding: var(--space-3);
 		border-radius: var(--radius-card);
@@ -113,5 +116,14 @@
 		line-height: 1.2;
 		text-decoration: none;
 		overflow-wrap: anywhere;
+
+		:global(.card-glyph) {
+			width: 28px;
+			height: 28px;
+		}
+	}
+
+	.name {
+		margin-top: auto;
 	}
 </style>
