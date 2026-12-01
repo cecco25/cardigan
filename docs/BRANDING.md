@@ -37,6 +37,8 @@ The app's own palette is built from warm neutrals with one accent. Pages use sem
 
 All text pairs above meet WCAG AA. Body text on the background is about 15:1, muted text about 5.3:1 in light mode and 6.9:1 in dark, and text on the accent is 6:1 in both modes. The border is decorative and not used to carry meaning, so its low contrast is fine; inputs also get a label.
 
+Scrollbars are thin, with a thumb in `--border` on a transparent track, so they recede like the rest of the chrome.
+
 Dark mode follows the system setting through `prefers-color-scheme`. There is no in-app theme toggle in v1.
 
 ### Card colors
