@@ -16,7 +16,7 @@
 
 	async function save(fields: CardFields) {
 		const card = addCard(fields);
-		await goto(resolve('/cards/[id]', { id: card.id }), { replaceState: true });
+		await goto(resolve('/cards/[id]', { id: card.id }), { replace: true });
 	}
 </script>
 

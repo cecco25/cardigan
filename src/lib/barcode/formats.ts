@@ -32,7 +32,6 @@ export function isBarcodeFormat(value: unknown): value is BarcodeFormat {
 	return typeof value === 'string' && Object.hasOwn(BARCODE_FORMATS, value);
 }
 
-/** Returns false if the code does not fit the format */
 export function drawBarcode(svg: SVGSVGElement, code: string, format: BarcodeFormat): boolean {
 	if (format === 'qr_code') return drawQRCode(svg, code);
 
@@ -61,7 +60,6 @@ function drawQRCode(svg: SVGSVGElement, code: string): boolean {
 			if (modules.get(row, column)) path += `M${column} ${row}h1v1h-1z`;
 		}
 	}
-	// The QR spec asks for a quiet zone of 4 modules around the symbol
 	svg.setAttribute('viewBox', `-4 -4 ${modules.size + 8} ${modules.size + 8}`);
 	svg.setAttribute('shape-rendering', 'crispEdges');
 	svg.innerHTML = `<path d="${path}" />`;
@@ -78,7 +76,6 @@ export function guessFormat(code: string): BarcodeFormat {
 	return format && canDrawBarcode(code, format) ? format : 'code_128';
 }
 
-/** Groups a number in fours to improve readability */
 export function groupDigits(code: string): string {
 	return /^\d+$/.test(code) ? code.replace(/(\d{4})(?=\d)/g, '$1 ') : code;
 }

@@ -64,10 +64,6 @@ export function exportCards(): string {
 	return JSON.stringify({ app: BACKUP_APP, version: 1, cards }, null, 2);
 }
 
-/**
- * A card on both sides keeps the newer copy, so an old backup never undoes newer edits.
- * Returns the number of cards added or changed, or `null` if the file is not a backup.
- */
 export function importCards(json: string): number | null {
 	let backup: unknown;
 	try {
@@ -105,7 +101,6 @@ function isCard(value: unknown): value is Card {
 	);
 }
 
-/** True only the first time it is called on this device. */
 export function takeBrightnessHint(): boolean {
 	if (localStorage.getItem(BRIGHTNESS_HINT_KEY)) return false;
 	localStorage.setItem(BRIGHTNESS_HINT_KEY, '1');

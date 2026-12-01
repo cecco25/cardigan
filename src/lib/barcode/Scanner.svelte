@@ -23,7 +23,6 @@
 
 		async function start() {
 			stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-			// The page may have been left while the permission prompt was open
 			if (stopped) {
 				stopCamera();
 				return;
@@ -32,7 +31,6 @@
 
 			const detector = await createDetector();
 			while (!stopped) {
-				// detect() rejects until the first video frame arrives
 				const barcodes = await detector.detect(video).catch(() => []);
 				const barcode = barcodes.find((found) => isBarcodeFormat(found.format));
 				if (barcode && !stopped) {
