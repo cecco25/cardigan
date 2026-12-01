@@ -69,7 +69,9 @@
 		<h2 id={titleId}>{title}</h2>
 		<button class="button primary" type="button" onclick={() => dialog.close()}>Done</button>
 	</div>
-	{@render children()}
+	<div class="sheet-body">
+		{@render children()}
+	</div>
 </dialog>
 
 <style>
@@ -78,9 +80,9 @@
 		width: 100%;
 		max-width: var(--content-width);
 		height: 85dvh;
-		overflow-y: auto;
-		padding: var(--space-4);
-		padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+		flex-direction: column;
+		overflow: hidden;
+		padding: var(--space-4) var(--space-4) 0;
 		border: 1px solid var(--border);
 		border-radius: 20px 20px 0 0;
 		background: var(--surface);
@@ -92,6 +94,7 @@
 			display 250ms allow-discrete;
 
 		&[open] {
+			display: flex;
 			transform: none;
 		}
 
@@ -133,5 +136,14 @@
 		align-items: center;
 		justify-content: space-between;
 		margin-bottom: var(--space-4);
+	}
+
+	.sheet-body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		margin-inline: calc(-1 * var(--space-4));
+		padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
 	}
 </style>

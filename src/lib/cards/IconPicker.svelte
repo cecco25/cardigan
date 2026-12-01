@@ -74,10 +74,9 @@
 
 	.search {
 		position: sticky;
-		top: calc(-1 * var(--space-4));
+		top: 0;
 		z-index: 1;
 		display: flex;
-		margin-top: calc(-1 * var(--space-2));
 		padding-block: var(--space-2);
 		background: var(--surface);
 		color: var(--text-muted);
