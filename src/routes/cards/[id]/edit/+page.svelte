@@ -1,7 +1,7 @@
 <script lang="ts">
-	import CardForm from '#lib/CardForm.svelte';
-	import { deleteCard, getCard, updateCard, type CardFields } from '#lib/cards.svelte.js';
-	import PageHeader from '#lib/PageHeader.svelte';
+	import CardForm from '#lib/cards/CardForm.svelte';
+	import { deleteCard, getCard, updateCard, type CardFields } from '#lib/cards/cards.svelte.js';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';

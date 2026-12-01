@@ -1,6 +1,6 @@
 import type { BarcodeDetector } from 'barcode-detector/ponyfill';
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
-import { BARCODE_FORMATS, type BarcodeFormat } from './barcode';
+import { BARCODE_FORMATS, type BarcodeFormat } from './formats';
 
 const formats = Object.keys(BARCODE_FORMATS) as BarcodeFormat[];
 

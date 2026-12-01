@@ -1,6 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { BARCODE_FORMATS, canDrawBarcode, guessFormat, type BarcodeFormat } from './barcode';
+	import {
+		BARCODE_FORMATS,
+		canDrawBarcode,
+		guessFormat,
+		type BarcodeFormat
+	} from '../barcode/formats';
 	import type { CardFields } from './cards.svelte';
 	import { CARD_COLORS } from './colors';
 

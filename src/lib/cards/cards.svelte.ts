@@ -1,4 +1,4 @@
-import { isBarcodeFormat, type BarcodeFormat } from './barcode';
+import { isBarcodeFormat, type BarcodeFormat } from '../barcode/formats';
 
 export type Card = {
 	id: string;

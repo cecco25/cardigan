@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { canDrawBarcode, groupDigits } from '#lib/barcode.js';
-	import Barcode from '#lib/Barcode.svelte';
-	import { getCard, takeBrightnessHint } from '#lib/cards.svelte.js';
-	import { textColorOn } from '#lib/colors.js';
-	import Icon from '#lib/Icon.svelte';
+	import { canDrawBarcode, groupDigits } from '#lib/barcode/formats.js';
+	import Barcode from '#lib/barcode/Barcode.svelte';
+	import { getCard, takeBrightnessHint } from '#lib/cards/cards.svelte.js';
+	import { textColorOn } from '#lib/cards/colors.js';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 

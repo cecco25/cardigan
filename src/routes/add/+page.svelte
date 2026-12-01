@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { BarcodeFormat } from '#lib/barcode.js';
-	import CardForm from '#lib/CardForm.svelte';
-	import { addCard, listCards, type CardFields } from '#lib/cards.svelte.js';
-	import { CARD_COLORS } from '#lib/colors.js';
-	import PageHeader from '#lib/PageHeader.svelte';
-	import Scanner from '#lib/Scanner.svelte';
+	import type { BarcodeFormat } from '#lib/barcode/formats.js';
+	import CardForm from '#lib/cards/CardForm.svelte';
+	import { addCard, listCards, type CardFields } from '#lib/cards/cards.svelte.js';
+	import { CARD_COLORS } from '#lib/cards/colors.js';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
+	import Scanner from '#lib/barcode/Scanner.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 

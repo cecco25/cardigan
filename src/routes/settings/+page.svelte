@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { exportCards, importCards, listCards } from '#lib/cards.svelte.js';
-	import PageHeader from '#lib/PageHeader.svelte';
+	import { exportCards, importCards, listCards } from '#lib/cards/cards.svelte.js';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
 	let importMessage = $state('');

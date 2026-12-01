@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { drawBarcode, type BarcodeFormat } from './barcode';
+	import { drawBarcode, type BarcodeFormat } from './formats';
 
 	let { code, format, label }: { code: string; format: BarcodeFormat; label: string } = $props();
 </script>
