@@ -2,6 +2,7 @@
 	import { listCards } from '#lib/cards.svelte.js';
 	import { textColorOn } from '#lib/colors.js';
 	import Icon from '#lib/Icon.svelte';
+	import InstallPrompt from '#lib/InstallPrompt.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
@@ -58,6 +59,8 @@
 		<a class="button primary full" href={resolve('/add')}>Add card</a>
 	</div>
 </div>
+
+<InstallPrompt />
 
 <style>
 	.empty {
