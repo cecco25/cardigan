@@ -77,7 +77,7 @@
 		margin: auto auto 0;
 		width: 100%;
 		max-width: var(--content-width);
-		max-height: 85dvh;
+		height: 85dvh;
 		overflow-y: auto;
 		padding: var(--space-4);
 		padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
