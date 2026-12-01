@@ -8,7 +8,7 @@
 	} from '../barcode/formats';
 	import type { CardFields } from './cards.svelte';
 	import ColorPicker from './ColorPicker.svelte';
-	import { CARD_COLORS } from './colors';
+	import { CARD_COLORS, textColorOn } from './colors';
 	import Icon from '../ui/Icon.svelte';
 
 	let {
@@ -137,14 +137,15 @@
 				class="swatch custom"
 				class:selected={isCustom || customOpen}
 				style:background={isCustom ? fields.color : undefined}
+				style:color={isCustom
+					? `color-mix(in srgb, ${textColorOn(fields.color)} 60%, ${fields.color})`
+					: undefined}
 				type="button"
 				aria-label="Custom color"
 				aria-haspopup="dialog"
 				onclick={openPicker}
 			>
-				{#if !isCustom}
-					<Icon name="plus" />
-				{/if}
+				<Icon name={isCustom ? 'edit' : 'plus'} />
 			</button>
 		</div>
 	</fieldset>
@@ -279,6 +280,11 @@
 		&.selected {
 			border-style: solid;
 			border-color: rgb(0 0 0 / 0.1);
+
+			&:not(:focus-visible) {
+				outline: 2px solid var(--text);
+				outline-offset: 2px;
+			}
 		}
 	}
 

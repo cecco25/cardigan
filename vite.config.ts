@@ -18,7 +18,6 @@ export default defineConfig({
 				injectRegister: false,
 				kit: { spa: true, adapterFallback: 'index.html' },
 				generateSW: {
-					// The scanner's .wasm file must be precached or scanning fails offline.
 					globPatterns: ['client/**/*.{js,css,svg,png,wasm,webmanifest}'],
 					globStrict: false
 				},

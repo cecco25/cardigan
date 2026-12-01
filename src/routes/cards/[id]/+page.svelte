@@ -17,7 +17,6 @@
 	let wakeLock: WakeLockSentinel | undefined;
 	let leaving = false;
 
-	// Stops the phone screen from dimming or locking while the barcode is shown
 	async function keepScreenAwake() {
 		if (leaving || document.visibilityState !== 'visible') return;
 

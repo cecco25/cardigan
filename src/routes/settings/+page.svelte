@@ -12,7 +12,6 @@
 		link.href = URL.createObjectURL(file);
 		link.download = `cardigan-${new Date().toISOString().slice(0, 10)}.json`;
 		link.click();
-		// Safari can cancel the download if the URL is revoked in the same task
 		setTimeout(() => URL.revokeObjectURL(link.href));
 	}
 
