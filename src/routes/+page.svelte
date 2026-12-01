@@ -118,8 +118,8 @@
 		overflow-wrap: anywhere;
 
 		:global(.card-glyph) {
-			width: 28px;
-			height: 28px;
+			width: 44px;
+			height: 44px;
 		}
 	}
 
