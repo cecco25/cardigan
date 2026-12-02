@@ -55,14 +55,14 @@ Users pick a card color from a set of fourteen presets, or open the custom picke
 | Forest  | `#3B6E3A` | white      | 6.0:1    |
 | Pine    | `#2F4A3A` | white      | 9.7:1    |
 | Teal    | `#2E7D7A` | white      | 4.8:1    |
-| Sky     | `#4A7FB0` | white      | 4.2:1    |
+| Sky     | `#4475A2` | white      | 4.9:1    |
 | Navy    | `#1F3A5F` | white      | 11.5:1   |
 | Plum    | `#5B4B8A` | white      | 7.5:1    |
 | Rose    | `#D97A8A` | ink        | 5.8:1    |
 | Wine    | `#8C2F39` | white      | 8.1:1    |
 | Slate   | `#3A3A3A` | white      | 11.4:1   |
 
-The text color is not stored. It is worked out from the card color's luminance with a few lines of code, choosing white or `--text` from light mode, whichever has more contrast. Every preset except Sky reaches at least 4.8:1 with its chosen text; Sky falls short of the 4.5:1 AA minimum and should be darkened. Custom and imported colors go through the same rule, so their text is always the better of the two, though a mid-tone custom color can still land below 4.5:1.
+The text color is not stored. It is worked out from the card color's luminance with a few lines of code, choosing white or `--text` from light mode, whichever has more contrast. Every preset reaches at least 4.8:1 with its chosen text. Custom and imported colors go through the same rule, so their text is always the better of the two, though a mid-tone custom color can still land below 4.5:1.
 
 ## Typography
 
