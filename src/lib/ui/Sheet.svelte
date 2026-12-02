@@ -37,6 +37,7 @@
 	}
 
 	function closeOnBackdrop(event: MouseEvent) {
+		if (event.target !== dialog) return;
 		const box = dialog.getBoundingClientRect();
 		const { clientX: x, clientY: y } = event;
 		if (x < box.left || x > box.right || y < box.top || y > box.bottom) dialog.close();

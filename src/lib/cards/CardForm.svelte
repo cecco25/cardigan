@@ -129,12 +129,6 @@
 		</div>
 	</fieldset>
 
-	<Sheet bind:open={colorOpen} title="Color">
-		{#key pickerSession}
-			<ColorPicker bind:value={fields.color} />
-		{/key}
-	</Sheet>
-
 	<div class="field">
 		<span class="label" id="icon-label">Icon</span>
 		<button
@@ -151,12 +145,6 @@
 			<span id="icon-value">{fields.icon ? CARD_ICONS[fields.icon].label : 'None'}</span>
 		</button>
 	</div>
-
-	<Sheet bind:open={iconOpen} title="Icon">
-		{#key iconSession}
-			<IconPicker bind:value={fields.icon} />
-		{/key}
-	</Sheet>
 
 	<details bind:open={advancedOpen}>
 		<summary>Advanced</summary>
@@ -183,6 +171,18 @@
 	<button class="button primary full" type="submit">{submitLabel}</button>
 	{@render children?.()}
 </form>
+
+<Sheet bind:open={colorOpen} title="Color">
+	{#key pickerSession}
+		<ColorPicker bind:value={fields.color} />
+	{/key}
+</Sheet>
+
+<Sheet bind:open={iconOpen} title="Icon">
+	{#key iconSession}
+		<IconPicker bind:value={fields.icon} />
+	{/key}
+</Sheet>
 
 <style>
 	form {
