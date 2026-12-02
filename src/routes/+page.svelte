@@ -4,6 +4,7 @@
 	import { textColorOn } from '#lib/cards/colors.js';
 	import Icon from '#lib/ui/Icon.svelte';
 	import InstallPrompt from '#lib/install/InstallPrompt.svelte';
+	import Logo from '#lib/ui/Logo.svelte';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
@@ -27,7 +28,10 @@
 	</PageHeader>
 
 	{#if sortedCards.length === 0}
-		<p class="empty">No cards yet. Scan the barcode on the back of a loyalty card to add it.</p>
+		<div class="empty">
+			<Logo width={96} />
+			<p>No cards yet. Scan the barcode on the back of a loyalty card to add it.</p>
+		</div>
 	{:else}
 		{#if sortedCards.length > SEARCH_THRESHOLD}
 			<label class="search">
@@ -66,8 +70,17 @@
 
 <style>
 	.empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-5);
+		margin-block: auto;
+		text-align: center;
 		color: var(--text-muted);
-		max-width: 32ch;
+
+		p {
+			max-width: 32ch;
+		}
 	}
 
 	.search {
