@@ -106,6 +106,8 @@ Destructive actions name the thing and the consequence: "Delete Corner Bakery? T
 
 The mark is a card shape, a rounded rectangle at the 1.586 ratio, with a small V cut into its top edge like the neckline of a cardigan and two dots below the V as buttons. It is drawn as a single flat shape in `--accent` on `--bg`, with no gradient or outline. The app icon is the same mark centered on the oatmeal background with generous margin so it survives the circular masks on Android. The wordmark is "Cardigan" in the system font, semibold, in `--text`; it appears only on the settings screen and in the install prompt, never as a header on every page.
 
+Inside the app the mark is drawn in `currentColor` set to `--accent`, so it follows light and dark mode. It sits beside the wordmark in the About section of settings, and alone above the message on the empty home screen. The About section also credits the author, cecco25, and links to the source code on GitHub.
+
 ## Icons
 
 Icons come from Phosphor in its light weight, compiled into inline SVG at build time by unplugin-icons, so only the icons we import ship and they work offline. They are drawn in `currentColor` at 24px in the interface. Each card can carry one icon from a curated set of categories (groceries, coffee, fuel, pharmacy and so on), shown on its tile and at the top of the card screen. The set holds generic objects only, never store logos.

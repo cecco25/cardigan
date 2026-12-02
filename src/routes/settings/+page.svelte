@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { exportCards, importCards, listCards } from '#lib/cards/cards.svelte.js';
+	import Logo from '#lib/ui/Logo.svelte';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
@@ -61,10 +62,15 @@
 
 	<section>
 		<h2>About</h2>
-		<p class="wordmark">Cardigan</p>
+		<div class="brand">
+			<Logo width={40} />
+			<p class="wordmark">Cardigan</p>
+		</div>
 		<p class="muted">
 			Keeps your loyalty cards in one place and shows their barcode at the checkout.
 		</p>
+		<p class="muted">Made by <a href="https://github.com/cecco25">cecco25</a>.</p>
+		<a class="button full" href="https://github.com/cecco25/cardigan">Source code on GitHub</a>
 	</section>
 </div>
 
@@ -80,7 +86,14 @@
 		outline-offset: 2px;
 	}
 
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
 	.wordmark {
+		font-size: 1.125rem;
 		font-weight: 600;
 	}
 </style>
