@@ -37,26 +37,32 @@ The app's own palette is built from warm neutrals with one accent. Pages use sem
 
 All text pairs above meet WCAG AA. Body text on the background is about 15:1, muted text about 5.3:1 in light mode and 6.9:1 in dark, and text on the accent is 6:1 in both modes. The border is decorative and not used to carry meaning, so its low contrast is fine; inputs also get a label.
 
-Dark mode follows the system setting through `prefers-color-scheme`. There is no in-app theme toggle in v1.
+Scrollbars are thin, with a thumb in `--border` on a transparent track, so they recede like the rest of the chrome.
+
+Dark mode follows the system setting through `prefers-color-scheme`. There is no in-app theme toggle.
 
 ### Card colors
 
-Users pick a card color from a fixed set of ten rather than a free color picker. A fixed set keeps the wallet looking good, keeps every card's text readable, and fits in the `color` field as a plain hex value.
+Users pick a card color from a set of fourteen presets, or open the custom picker for any other color. The presets keep the wallet looking good with one tap; the picker covers a store's own color. Either way the `color` field holds a plain hex value.
 
-| Name    | Hex       | Text on it |
-| ------- | --------- | ---------- |
-| Pine    | `#2F4A3A` | white      |
-| Navy    | `#1F3A5F` | white      |
-| Wine    | `#8C2F39` | white      |
-| Rust    | `#B4532A` | white      |
-| Teal    | `#2E7D7A` | white      |
-| Plum    | `#5B4B8A` | white      |
-| Slate   | `#3A3A3A` | white      |
-| Mustard | `#C9A227` | ink        |
-| Rose    | `#D97A8A` | ink        |
-| Oat     | `#E8DCC8` | ink        |
+| Name    | Hex       | Text on it | Contrast |
+| ------- | --------- | ---------- | -------- |
+| Coral   | `#E26D5C` | ink        | 5.4:1    |
+| Rust    | `#B4532A` | white      | 5.0:1    |
+| Orange  | `#D9822B` | ink        | 5.9:1    |
+| Oat     | `#E8DCC8` | ink        | 12.6:1   |
+| Mustard | `#C9A227` | ink        | 7.1:1    |
+| Forest  | `#3B6E3A` | white      | 6.0:1    |
+| Pine    | `#2F4A3A` | white      | 9.7:1    |
+| Teal    | `#2E7D7A` | white      | 4.8:1    |
+| Sky     | `#4475A2` | white      | 4.9:1    |
+| Navy    | `#1F3A5F` | white      | 11.5:1   |
+| Plum    | `#5B4B8A` | white      | 7.5:1    |
+| Rose    | `#D97A8A` | ink        | 5.8:1    |
+| Wine    | `#8C2F39` | white      | 8.1:1    |
+| Slate   | `#3A3A3A` | white      | 11.4:1   |
 
-The text color is not stored. It is worked out from the card color's luminance with a few lines of code, choosing white or `--text` from light mode, whichever has more contrast. Every color in the set reaches at least 4.8:1 with its chosen text. Imported cards with a color outside the set still work through the same rule.
+The text color is not stored. It is worked out from the card color's luminance with a few lines of code, choosing white or `--text` from light mode, whichever has more contrast. Every preset reaches at least 4.8:1 with its chosen text. Custom and imported colors go through the same rule, so their text is always the better of the two, though a mid-tone custom color can still land below 4.5:1.
 
 ## Typography
 
@@ -84,7 +90,7 @@ Adding a card opens the camera straight away, with "Type the number instead" as 
 
 The empty home screen says what to do and offers the button: "No cards yet. Scan the barcode on the back of a loyalty card to add it." If camera permission is denied, the add screen says so plainly and switches to typing the number, rather than showing a black box. If a code cannot be rendered in the chosen format, the card view shows the number in large type with "This barcode could not be drawn. Show the number to the cashier." Import errors name the problem: "This file is not a Cardigan backup."
 
-Storage is synchronous and local, so there are no loading spinners in v1. If a screen ever needs to wait, it gets a skeleton in the shape of the content.
+Storage is synchronous and local, so there are no loading spinners. If a screen ever needs to wait, it gets a skeleton in the shape of the content.
 
 ## Motion
 
@@ -102,7 +108,7 @@ The mark is a card shape, a rounded rectangle at the 1.586 ratio, with a small V
 
 ## Icons
 
-The app needs only a handful of icons: add, settings, back, edit, delete, search, camera. They are inline SVG on a 24px grid with a 1.5px stroke and round joins, drawn in `currentColor`. We do not add an icon library for seven icons.
+Icons come from Phosphor in its light weight, compiled into inline SVG at build time by unplugin-icons, so only the icons we import ship and they work offline. They are drawn in `currentColor` at 24px in the interface. Each card can carry one icon from a curated set of categories (groceries, coffee, fuel, pharmacy and so on), shown on its tile and at the top of the card screen. The set holds generic objects only, never store logos.
 
 ## Accessibility
 
@@ -110,4 +116,4 @@ Every tap target is at least 44 by 44px. Focus is shown with a 2px `--accent` ou
 
 ## What we avoid
 
-No gradients, glassmorphism or purple. No hero sections, onboarding carousels or marketing copy inside the app. No store logos in v1, which also keeps us clear of other companies' trademarks. No custom fonts, no icon or component libraries, and no shadows beyond the one on card tiles.
+No gradients, glassmorphism or purple. No hero sections, onboarding carousels or marketing copy inside the app. No store logos, which also keeps us clear of other companies' trademarks. No custom fonts, no component libraries, no icons outside Phosphor light, and no shadows beyond the one on card tiles.

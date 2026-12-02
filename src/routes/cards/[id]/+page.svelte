@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { canDrawBarcode, groupDigits } from '#lib/barcode/formats.js';
 	import Barcode from '#lib/barcode/Barcode.svelte';
+	import CardGlyph from '#lib/cards/CardGlyph.svelte';
 	import { getCard, takeBrightnessHint } from '#lib/cards/cards.svelte.js';
 	import { textColorOn } from '#lib/cards/colors.js';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -43,6 +44,7 @@
 			style:color={textColorOn(card.color)}
 			style:view-transition-name="card-{card.id}"
 		>
+			<CardGlyph icon={card.icon} />
 			<h1>{card.name}</h1>
 			<a
 				class="icon-button"
@@ -88,9 +90,19 @@
 		border-radius: var(--radius-card);
 		overflow-wrap: anywhere;
 
+		h1 {
+			flex: 1;
+		}
+
 		.icon-button {
 			flex-shrink: 0;
 			color: inherit;
+		}
+
+		:global(.card-glyph) {
+			flex-shrink: 0;
+			width: 32px;
+			height: 32px;
 		}
 	}
 

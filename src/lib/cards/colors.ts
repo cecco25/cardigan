@@ -7,7 +7,7 @@ export const CARD_COLORS = [
 	{ name: 'Forest', hex: '#3B6E3A' },
 	{ name: 'Pine', hex: '#2F4A3A' },
 	{ name: 'Teal', hex: '#2E7D7A' },
-	{ name: 'Sky', hex: '#4A7FB0' },
+	{ name: 'Sky', hex: '#4475A2' },
 	{ name: 'Navy', hex: '#1F3A5F' },
 	{ name: 'Plum', hex: '#5B4B8A' },
 	{ name: 'Rose', hex: '#D97A8A' },

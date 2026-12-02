@@ -1,4 +1,5 @@
 import { isBarcodeFormat, type BarcodeFormat } from '../barcode/formats';
+import { isCardIcon, type CardIcon } from './icons';
 
 export type Card = {
 	id: string;
@@ -6,11 +7,12 @@ export type Card = {
 	code: string;
 	format: BarcodeFormat;
 	color: string;
+	icon?: CardIcon;
 	createdAt: string;
 	updatedAt: string;
 };
 
-export type CardFields = Pick<Card, 'name' | 'code' | 'format' | 'color'>;
+export type CardFields = Pick<Card, 'name' | 'code' | 'format' | 'color' | 'icon'>;
 
 const CARDS_KEY = 'cardigan:cards';
 const BRIGHTNESS_HINT_KEY = 'cardigan:brightness-hint-seen';
@@ -97,7 +99,9 @@ function isCard(value: unknown): value is Card {
 	const card = value as Record<string, unknown>;
 	const textFields = ['id', 'name', 'code', 'color', 'createdAt', 'updatedAt'];
 	return (
-		textFields.every((field) => typeof card[field] === 'string') && isBarcodeFormat(card.format)
+		textFields.every((field) => typeof card[field] === 'string') &&
+		isBarcodeFormat(card.format) &&
+		(card.icon === undefined || isCardIcon(card.icon))
 	);
 }
 
