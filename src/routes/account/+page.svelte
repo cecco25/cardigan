@@ -1,0 +1,66 @@
+<script lang="ts">
+	import { account, signOut, syncNow } from '#lib/account/account.svelte.js';
+	import SignInForm from '#lib/account/SignInForm.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
+	import { resolve } from '$app/paths';
+
+	const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+
+	let creating = $state(false);
+
+	let title = $derived(account.email ? 'Account' : creating ? 'Create account' : 'Sign in');
+
+	let syncMessage = $derived.by(() => {
+		if (account.status === 'syncing') return 'Syncing…';
+		if (account.status === 'offline')
+			return 'You are offline. Your cards will sync when you are back.';
+		if (account.status === 'error') return 'Your cards could not be synced. Try again in a moment.';
+		if (account.lastSyncedAt) return `Synced at ${timeFormat.format(account.lastSyncedAt)}.`;
+		return '';
+	});
+</script>
+
+<div class="page">
+	<PageHeader {title} backHref={resolve('/')} />
+
+	{#if !account.enabled}
+		<p>Accounts are not set up for this copy of Cardigan.</p>
+	{:else if account.email}
+		<section>
+			<p>Signed in as <strong class="email">{account.email}</strong>.</p>
+			{#if syncMessage}
+				<p class={['muted', account.status === 'error' && 'error']} role="status">
+					{syncMessage}
+				</p>
+			{/if}
+			<button
+				class="button full"
+				type="button"
+				onclick={syncNow}
+				disabled={account.status === 'syncing'}
+			>
+				Sync now
+			</button>
+			<a class="button full" href={resolve('/account/password')}>Change password</a>
+		</section>
+
+		<section>
+			<button class="button full" type="button" onclick={signOut}>Sign out</button>
+			<p class="muted">Signing out keeps your cards on this device.</p>
+		</section>
+	{:else}
+		<SignInForm bind:creating />
+	{/if}
+</div>
+
+<style>
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.email {
+		overflow-wrap: anywhere;
+	}
+</style>

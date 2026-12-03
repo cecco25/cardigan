@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { account } from '#lib/account/account.svelte.js';
 	import { exportCards, importCards, listCards } from '#lib/cards/cards.svelte.js';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Logo from '#lib/ui/Logo.svelte';
@@ -37,7 +38,9 @@
 	<section>
 		<h2>Backup</h2>
 		<p>
-			Your cards are stored only on this device. Export them now and then so you do not lose them.
+			{account.email
+				? 'Your cards are saved to your account. You can still export them to a file.'
+				: 'Your cards are stored only on this device. Export them now and then so you do not lose them.'}
 		</p>
 		<button
 			class="button full"
