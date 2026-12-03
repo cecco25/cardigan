@@ -8,8 +8,10 @@ You add a card by scanning its barcode with the phone camera, or by typing the n
 
 Cards can be edited and deleted. All cards can be exported to a JSON file and imported back, so they survive a new phone or Safari clearing its storage.
 
+An account is optional. Without one, the app works as before and cards stay on the device. You can create an account with an email and a password, and every device you sign in on keeps the same cards. Cards already on a device join the account when you sign in there, and the newer copy of a card wins. Cards sync when the app opens, when it comes back online and shortly after each change. They still open offline at the checkout. Signing out stops syncing and leaves the cards on the device. A forgotten password is reset by email.
+
 The app installs to the home screen and works offline.
 
 ## Out of scope
 
-Accounts, cloud sync, sharing cards with other people, store logos, and anything else Klarna does. The hosting provider is a separate small decision.
+Passkeys, magic links and sign-in with Google or Apple. Live sync while two devices are open side by side. Sharing cards with other people, store logos, and anything else Klarna does. The hosting provider is a separate small decision.
