@@ -20,6 +20,7 @@ export default defineConfig({
 				kit: { spa: true, adapterFallback: 'index.html' },
 				generateSW: {
 					globPatterns: ['client/**/*.{js,css,svg,png,wasm,webmanifest}'],
+					globIgnores: ['client/og.png'],
 					globStrict: false
 				},
 				manifest: {
