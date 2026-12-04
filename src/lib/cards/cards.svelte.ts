@@ -21,7 +21,7 @@ const BACKUP_APP = 'cardigan';
 
 let cards = $state.raw<Card[]>(loadCards());
 const liveCards = $derived(cards.filter((card) => !card.deletedAt));
-let notifyLocalChange = () => {};
+let localChangeListener: (() => void) | null = null;
 
 function loadCards(): Card[] {
 	try {
@@ -39,11 +39,12 @@ function save(next: Card[]) {
 
 function saveLocalChange(next: Card[]) {
 	save(next);
-	notifyLocalChange();
+	localChangeListener?.();
 }
 
-export function onLocalChange(listener: () => void) {
-	notifyLocalChange = listener;
+export function setLocalChangeListener(listener: (() => void) | null) {
+	localChangeListener = listener;
+	if (!listener) forgetDeleted();
 }
 
 export function listCards(): Card[] {
@@ -75,6 +76,10 @@ export function updateCard(id: string, fields: CardFields) {
 }
 
 export function deleteCard(id: string) {
+	if (!localChangeListener) {
+		save(cards.filter((card) => card.id !== id));
+		return;
+	}
 	const now = timestamp();
 	saveLocalChange(
 		cards.map((card) => (card.id === id ? { ...card, deletedAt: now, updatedAt: now } : card))
@@ -114,7 +119,7 @@ export function importCards(json: string): number | null {
 	if (!isBackup(backup)) return null;
 
 	const changed = mergeCards(backup.cards);
-	if (changed > 0) notifyLocalChange();
+	if (changed > 0) localChangeListener?.();
 	return changed;
 }
 
@@ -124,15 +129,27 @@ function isBackup(value: unknown): value is { cards: Card[] } {
 	return backup.app === BACKUP_APP && Array.isArray(backup.cards) && backup.cards.every(isCard);
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isTimestamp(value: unknown): value is string {
+	if (typeof value !== 'string') return false;
+	const time = Date.parse(value);
+	return !Number.isNaN(time) && new Date(time).toISOString() === value;
+}
+
 function isCard(value: unknown): value is Card {
 	if (typeof value !== 'object' || value === null) return false;
 	const card = value as Record<string, unknown>;
-	const textFields = ['id', 'name', 'code', 'color', 'createdAt', 'updatedAt'];
+	const textFields = ['name', 'code', 'color'];
 	return (
+		typeof card.id === 'string' &&
+		UUID.test(card.id) &&
 		textFields.every((field) => typeof card[field] === 'string') &&
 		isBarcodeFormat(card.format) &&
 		(card.icon === undefined || isCardIcon(card.icon)) &&
-		(card.deletedAt === undefined || typeof card.deletedAt === 'string')
+		isTimestamp(card.createdAt) &&
+		isTimestamp(card.updatedAt) &&
+		(card.deletedAt === undefined || isTimestamp(card.deletedAt))
 	);
 }
 

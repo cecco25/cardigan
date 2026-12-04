@@ -1,10 +1,8 @@
 <script lang="ts">
-	import { account, changePassword } from '#lib/account/account.svelte.js';
+	import { account, changePassword, MIN_PASSWORD_LENGTH } from '#lib/account/account.svelte.js';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-
-	const MIN_PASSWORD_LENGTH = 8;
 
 	let password = $state('');
 	let pending = $state(false);

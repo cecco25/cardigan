@@ -7,6 +7,14 @@
 	const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 	let creating = $state(false);
+	let online = $state(true);
+	let signingOut = $state(false);
+
+	async function handleSignOut() {
+		signingOut = true;
+		await signOut();
+		signingOut = false;
+	}
 
 	let title = $derived(account.email ? 'Account' : creating ? 'Create account' : 'Sign in');
 
@@ -19,6 +27,8 @@
 		return '';
 	});
 </script>
+
+<svelte:window bind:online />
 
 <div class="page">
 	<PageHeader {title} backHref={resolve('/')} />
@@ -45,8 +55,14 @@
 		</section>
 
 		<section>
-			<button class="button full" type="button" onclick={signOut}>Sign out</button>
-			<p class="muted">Signing out keeps your cards on this device.</p>
+			<button class="button full" type="button" onclick={handleSignOut} disabled={signingOut}>
+				{signingOut ? 'Signing out…' : 'Sign out'}
+			</button>
+			<p class="muted">
+				{online
+					? 'Signing out keeps your cards on this device.'
+					: 'You are offline. If you sign out now, cards you deleted since the last sync will come back when you sign in again.'}
+			</p>
 		</section>
 	{:else}
 		<SignInForm bind:creating />

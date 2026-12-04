@@ -1,7 +1,7 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { isBarcodeFormat } from '../barcode/formats';
 import { allCards, forgetDeleted, mergeCards, type Card } from '../cards/cards.svelte';
 import { isCardIcon } from '../cards/icons';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 type CardRow = {
 	id: string;

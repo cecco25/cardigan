@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { sendPasswordReset, signIn, signUp } from './account.svelte';
-
-	const MIN_PASSWORD_LENGTH = 8;
+	import { MIN_PASSWORD_LENGTH, sendPasswordReset, signIn, signUp } from './account.svelte';
 
 	let { creating = $bindable(false) }: { creating?: boolean } = $props();
 	let email = $state('');
@@ -21,8 +19,7 @@
 		if (creating) {
 			const result = await signUp(email.trim(), password);
 			if (result.error) show(result.error, true);
-			else if (result.confirm)
-				show('Check your email to confirm your account, then sign in here.', false);
+			else if (result.confirm) show('Check your email for a link to confirm your account.', false);
 		} else {
 			const error = await signIn(email.trim(), password);
 			if (error) show(error, true);

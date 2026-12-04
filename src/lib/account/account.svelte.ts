@@ -1,4 +1,4 @@
-import { forgetDeleted, onLocalChange } from '../cards/cards.svelte';
+import { setLocalChangeListener } from '../cards/cards.svelte';
 import { supabase } from './supabase';
 import { syncCards } from './sync';
 
@@ -6,6 +6,7 @@ export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
 
 const LOCAL_CHANGE_DELAY = 1000;
 const EMAIL_KEY = 'cardigan:account-email';
+export const MIN_PASSWORD_LENGTH = 8;
 
 class Account {
 	enabled = supabase !== null;
@@ -20,10 +21,22 @@ export const account = new Account();
 let sessionUserId: string | null = null;
 let running: Promise<void> | null = null;
 let queued = false;
+let signingOut = false;
 let localChangeTimer: ReturnType<typeof setTimeout> | undefined;
 
+async function runSync(client: NonNullable<typeof supabase>): Promise<void> {
+	account.status = 'syncing';
+	try {
+		await syncCards(client);
+		account.status = 'idle';
+		account.lastSyncedAt = Date.now();
+	} catch {
+		account.status = navigator.onLine ? 'error' : 'offline';
+	}
+}
+
 export function syncNow() {
-	if (!supabase || !account.email) return;
+	if (!supabase || !account.email || signingOut) return;
 	if (!navigator.onLine) {
 		account.status = 'offline';
 		return;
@@ -34,23 +47,18 @@ export function syncNow() {
 		return;
 	}
 
-	const client = supabase;
-	account.status = 'syncing';
-	running = syncCards(client)
-		.then(() => {
-			account.status = 'idle';
-			account.lastSyncedAt = Date.now();
-		})
-		.catch(() => {
-			account.status = navigator.onLine ? 'error' : 'offline';
-		})
-		.finally(() => {
-			running = null;
-			if (queued) {
-				queued = false;
-				syncNow();
-			}
-		});
+	running = runSync(supabase).finally(() => {
+		running = null;
+		if (queued) {
+			queued = false;
+			syncNow();
+		}
+	});
+}
+
+function scheduleSync() {
+	clearTimeout(localChangeTimer);
+	localChangeTimer = setTimeout(syncNow, LOCAL_CHANGE_DELAY);
 }
 
 function rememberEmail(email: string | null) {
@@ -60,12 +68,7 @@ function rememberEmail(email: string | null) {
 }
 
 if (supabase) {
-	if (!account.email) forgetDeleted();
-
-	onLocalChange(() => {
-		clearTimeout(localChangeTimer);
-		localChangeTimer = setTimeout(syncNow, LOCAL_CHANGE_DELAY);
-	});
+	setLocalChangeListener(account.email ? scheduleSync : null);
 
 	// A null session here can also mean the token could not be refreshed offline, so only SIGNED_OUT counts as signing out.
 	supabase.auth.onAuthStateChange((event, session) => {
@@ -74,10 +77,13 @@ if (supabase) {
 			const newSession = session.user.id !== sessionUserId;
 			sessionUserId = session.user.id;
 			rememberEmail(session.user.email ?? null);
+			setLocalChangeListener(scheduleSync);
 			if (newSession) setTimeout(syncNow);
 		} else if (event === 'SIGNED_OUT') {
 			sessionUserId = null;
 			rememberEmail(null);
+			clearTimeout(localChangeTimer);
+			setLocalChangeListener(null);
 			account.lastSyncedAt = null;
 			account.status = 'idle';
 		}
@@ -122,7 +128,14 @@ export async function changePassword(password: string) {
 
 export async function signOut() {
 	if (!supabase) return;
-	await running;
-	forgetDeleted();
-	await supabase.auth.signOut({ scope: 'local' });
+	signingOut = true;
+	clearTimeout(localChangeTimer);
+	queued = false;
+	try {
+		await running;
+		if (navigator.onLine && sessionUserId) await runSync(supabase);
+		await supabase.auth.signOut({ scope: 'local' });
+	} finally {
+		signingOut = false;
+	}
 }
