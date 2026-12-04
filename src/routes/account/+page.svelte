@@ -3,11 +3,11 @@
 	import SignInForm from '#lib/account/SignInForm.svelte';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
+	import { online } from 'svelte/reactivity/window';
 
 	const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 	let creating = $state(false);
-	let online = $state(true);
 	let signingOut = $state(false);
 
 	async function handleSignOut() {
@@ -28,8 +28,6 @@
 	});
 </script>
 
-<svelte:window bind:online />
-
 <div class="page">
 	<PageHeader {title} backHref={resolve('/')} />
 
@@ -47,7 +45,7 @@
 				class="button full"
 				type="button"
 				onclick={syncNow}
-				disabled={account.status === 'syncing'}
+				disabled={account.status === 'syncing' || account.coolingDown}
 			>
 				Sync now
 			</button>
@@ -59,7 +57,7 @@
 				{signingOut ? 'Signing out…' : 'Sign out'}
 			</button>
 			<p class="muted">
-				{online
+				{online.current
 					? 'Signing out keeps your cards on this device.'
 					: 'You are offline. If you sign out now, cards you deleted since the last sync will come back when you sign in again.'}
 			</p>

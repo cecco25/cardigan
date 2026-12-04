@@ -5,6 +5,8 @@ import { syncCards } from './sync';
 export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
 
 const LOCAL_CHANGE_DELAY = 1000;
+const MIN_PULL_INTERVAL = 60_000;
+const MANUAL_SYNC_COOLDOWN = 10_000;
 const EMAIL_KEY = 'cardigan:account-email';
 export const MIN_PASSWORD_LENGTH = 8;
 
@@ -14,6 +16,7 @@ class Account {
 	status = $state<SyncStatus>('idle');
 	lastSyncedAt = $state<number | null>(null);
 	ready = $state(supabase === null);
+	coolingDown = $state(false);
 }
 
 export const account = new Account();
@@ -22,15 +25,26 @@ let sessionUserId: string | null = null;
 let running: Promise<void> | null = null;
 let queued = false;
 let signingOut = false;
+let pendingChanges = false;
 let localChangeTimer: ReturnType<typeof setTimeout> | undefined;
+let cooldownTimer: ReturnType<typeof setTimeout> | undefined;
+
+function startCooldown() {
+	account.coolingDown = true;
+	clearTimeout(cooldownTimer);
+	cooldownTimer = setTimeout(() => (account.coolingDown = false), MANUAL_SYNC_COOLDOWN);
+}
 
 async function runSync(client: NonNullable<typeof supabase>): Promise<void> {
 	account.status = 'syncing';
+	pendingChanges = false;
 	try {
 		await syncCards(client);
 		account.status = 'idle';
 		account.lastSyncedAt = Date.now();
+		startCooldown();
 	} catch {
+		pendingChanges = true;
 		account.status = navigator.onLine ? 'error' : 'offline';
 	}
 }
@@ -56,7 +70,14 @@ export function syncNow() {
 	});
 }
 
+export function syncIfStale() {
+	const recent =
+		account.lastSyncedAt !== null && Date.now() - account.lastSyncedAt < MIN_PULL_INTERVAL;
+	if (pendingChanges || !recent) syncNow();
+}
+
 function scheduleSync() {
+	pendingChanges = true;
 	clearTimeout(localChangeTimer);
 	localChangeTimer = setTimeout(syncNow, LOCAL_CHANGE_DELAY);
 }
@@ -83,6 +104,7 @@ if (supabase) {
 			sessionUserId = null;
 			rememberEmail(null);
 			clearTimeout(localChangeTimer);
+			pendingChanges = false;
 			setLocalChangeListener(null);
 			account.lastSyncedAt = null;
 			account.status = 'idle';
