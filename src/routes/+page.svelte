@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { account } from '#lib/account/account.svelte.js';
 	import CardGlyph from '#lib/cards/CardGlyph.svelte';
 	import { listCards } from '#lib/cards/cards.svelte.js';
 	import { textColorOn } from '#lib/cards/colors.js';
@@ -21,6 +22,11 @@
 <div class="page">
 	<PageHeader title="Cards">
 		{#snippet actions()}
+			{#if account.enabled}
+				<a class="icon-button" href={resolve('/account')} aria-label="Account">
+					<Icon name="user" />
+				</a>
+			{/if}
 			<a class="icon-button" href={resolve('/settings')} aria-label="Settings">
 				<Icon name="settings" />
 			</a>

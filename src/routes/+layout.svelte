@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { syncIfStale } from '#lib/account/account.svelte.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import '#lib/install/install.svelte.js';
 	import { dev } from '$app/env';
@@ -22,6 +23,13 @@
 		});
 	});
 </script>
+
+<svelte:window ononline={syncIfStale} />
+<svelte:document
+	onvisibilitychange={() => {
+		if (document.visibilityState === 'visible') syncIfStale();
+	}}
+/>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />

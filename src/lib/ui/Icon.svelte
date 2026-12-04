@@ -5,9 +5,11 @@
 	import Plus from '~icons/ph/plus-light';
 	import Search from '~icons/ph/magnifying-glass-light';
 	import Settings from '~icons/ph/gear-six-light';
+	import User from '~icons/ph/user-circle-light';
 
 	const ICONS = {
 		settings: Settings,
+		user: User,
 		back: Back,
 		edit: Edit,
 		search: Search,
