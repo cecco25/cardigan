@@ -13,6 +13,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 class Account {
 	enabled = supabase !== null;
 	email = $state<string | null>(supabase ? localStorage.getItem(EMAIL_KEY) : null);
+	restoring = $state(this.email !== null);
 	status = $state<SyncStatus>('idle');
 	lastSyncedAt = $state<number | null>(null);
 	ready = $state(supabase === null);
@@ -47,12 +48,14 @@ async function runSync(client: NonNullable<typeof supabase>): Promise<void> {
 		pendingChanges = true;
 		account.status = navigator.onLine ? 'error' : 'offline';
 	}
+	account.restoring = false;
 }
 
 export function syncNow() {
 	if (!supabase || !account.email || signingOut) return;
 	if (!navigator.onLine) {
 		account.status = 'offline';
+		account.restoring = false;
 		return;
 	}
 	if (!sessionUserId) return;
@@ -99,8 +102,14 @@ if (supabase) {
 			sessionUserId = session.user.id;
 			rememberEmail(session.user.email ?? null);
 			setLocalChangeListener(scheduleSync);
-			if (newSession) setTimeout(syncNow);
-		} else if (event === 'SIGNED_OUT') {
+			if (newSession) {
+				account.restoring = true;
+				setTimeout(syncNow);
+			}
+			return;
+		}
+		account.restoring = false;
+		if (event === 'SIGNED_OUT') {
 			sessionUserId = null;
 			rememberEmail(null);
 			clearTimeout(localChangeTimer);

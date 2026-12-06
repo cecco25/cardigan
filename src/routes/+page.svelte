@@ -3,8 +3,8 @@
 	import CardGlyph from '#lib/cards/CardGlyph.svelte';
 	import { listCards } from '#lib/cards/cards.svelte.js';
 	import { textColorOn } from '#lib/cards/colors.js';
-	import Icon from '#lib/ui/Icon.svelte';
 	import InstallPrompt from '#lib/install/InstallPrompt.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import Logo from '#lib/ui/Logo.svelte';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
@@ -33,7 +33,14 @@
 		{/snippet}
 	</PageHeader>
 
-	{#if sortedCards.length === 0}
+	{#if sortedCards.length === 0 && account.restoring}
+		<ul class="wallet" aria-busy="true">
+			<li class="visually-hidden" role="status">Loading your cards</li>
+			{#each { length: 4 }, i (i)}
+				<li class="tile skeleton"></li>
+			{/each}
+		</ul>
+	{:else if sortedCards.length === 0}
 		<div class="empty">
 			<Logo width={96} />
 			<p>No cards yet. Scan the barcode on the back of a loyalty card to add it.</p>
@@ -144,5 +151,22 @@
 
 	.name {
 		margin-top: auto;
+	}
+
+	.skeleton {
+		background: var(--border);
+		animation: pulse 1.4s ease-in-out infinite alternate;
+	}
+
+	@keyframes pulse {
+		to {
+			opacity: 0.5;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.skeleton {
+			animation: none;
+		}
 	}
 </style>
