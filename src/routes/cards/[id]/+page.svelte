@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { canDrawBarcode, groupDigits } from '#lib/barcode/formats.js';
 	import Barcode from '#lib/barcode/Barcode.svelte';
+	import { canDrawBarcode, groupDigits } from '#lib/barcode/formats.js';
+	import FullscreenBarcode from '#lib/barcode/FullscreenBarcode.svelte';
 	import CardGlyph from '#lib/cards/CardGlyph.svelte';
 	import { getCard, takeBrightnessHint } from '#lib/cards/cards.svelte.js';
 	import { textColorOn } from '#lib/cards/colors.js';
@@ -12,6 +13,8 @@
 
 	let card = $derived(getCard(params.id));
 	let drawable = $derived(card && canDrawBarcode(card.code, card.format));
+	let enlargeable = $derived(drawable && card?.format !== 'qr_code');
+	let enlarged = $state(false);
 
 	const showBrightnessHint = takeBrightnessHint();
 
@@ -55,7 +58,22 @@
 			</a>
 		</header>
 
-		{#if drawable}
+		{#if enlargeable}
+			<button
+				class="panel enlarge"
+				type="button"
+				aria-label="Enlarge barcode for {card.name}"
+				onclick={() => (enlarged = true)}
+			>
+				<Barcode code={card.code} format={card.format} label="Barcode for {card.name}" />
+			</button>
+			<FullscreenBarcode
+				bind:open={enlarged}
+				code={card.code}
+				format={card.format}
+				label="Barcode for {card.name}"
+			/>
+		{:else if drawable}
 			<div class="panel">
 				<Barcode code={card.code} format={card.format} label="Barcode for {card.name}" />
 			</div>
@@ -66,7 +84,13 @@
 		<p class="number">{groupDigits(card.code)}</p>
 
 		{#if showBrightnessHint}
-			<p class="muted">Turn your brightness up if the scanner struggles.</p>
+			<p class="muted">
+				{#if enlargeable}
+					Tap the barcode to enlarge it, and turn your brightness up if the scanner struggles.
+				{:else}
+					Turn your brightness up if the scanner struggles.
+				{/if}
+			</p>
 		{/if}
 
 		<div class="bottom-bar">
@@ -111,6 +135,13 @@
 		border-radius: var(--radius);
 		background: #fff;
 		color: #000;
+	}
+
+	.enlarge {
+		display: block;
+		width: 100%;
+		border: 0;
+		cursor: zoom-in;
 	}
 
 	.number {
